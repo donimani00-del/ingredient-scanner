@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>글자 찾기 스캐너</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f4f6fa;color:#1b1f27;padding-bottom:40px}
+header{background:#1f6feb;color:#fff;padding:16px 18px}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{margin:0 0 10px;font-size:16px}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;padding:11px;border:1px solid #cdd3dd;border-radius:10px;font-size:16px;min-width:0}
+button{border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;cursor:pointer}
+.primary{background:#1f6feb;color:#fff}
+.sec{background:#e8eefc;color:#1f4fb4}
+.danger{background:transparent;color:#c0392b;padding:4px 8px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#eef2fb;border-radius:20px;padding:6px 6px 6px 12px;font-size:14px;display:flex;align-items:center;gap:2px}
+.hint{font-size:12.5px;color:#667085;margin-top:8px;line-height:1.5}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns label{display:block;text-align:center}
+.btns input{display:none}
+.btns .lbl{display:block;padding:14px;border-radius:10px;font-weight:700;font-size:15px}
+img#preview{width:100%;border-radius:10px;margin-top:10px;display:none}
+.status{font-size:14px;color:#475467;margin-top:10px}
+progress{width:100%;margin-top:8px;display:none}
+.result{border-radius:12px;padding:12px;margin-top:10px;font-size:15px;line-height:1.55}
+.found{background:#fdecea;color:#8f1d12;border:1px solid #f5b5ad}
+.maybe-box{background:#fff6e0;color:#7a5200;border:1px solid #f2d58b}
+.none{background:#eef6ee;color:#1f5e2b;border:1px solid #b9dcbe}
+.ocr{white-space:pre-wrap;word-break:break-all;background:#fafbfc;border:1px solid #e1e5ec;border-radius:10px;padding:10px;font-size:14px;line-height:1.7;max-height:300px;overflow:auto;margin-top:10px}
+mark.hit{background:#ff8a80;border-radius:3px;padding:0 1px}
+mark.maybe{background:#ffe082;border-radius:3px;padding:0 1px}
+.opt{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid #cdd3dd;border-radius:10px;font-size:15px;margin-top:8px}
+.warn{font-size:12.5px;color:#8a6d00;background:#fff9e6;border-radius:10px;padding:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><h1>글자 찾기 스캐너</h1><p>식품·화장품 포장지에서 내가 정한 단어를 찾아 줘요</p></header>
+<main>
+
+<div class="card">
+<h2>1. 찾을 단어 등록</h2>
+<div class="row"><input type="text" id="kwInput" placeholder="예: 중국 / china / 中國" enterkeyhint="done"><button class="primary" id="addBtn">추가</button></div>
+<div class="chips" id="chips"></div>
+<div class="hint">같은 뜻의 다른 표기는 <b>/</b> 로 묶어 한 번에 등록해요. 예) <b>중국/china/中國</b><br>띄어쓰기와 대소문자는 무시해요. 단어는 이 폰에만 저장돼요.</div>
+</div>
+
+<div class="card">
+<h2>2. 사진 읽기</h2>
+<div class="btns">
+<label><input type="file" accept="image/*" capture="environment" id="camInput"><span class="lbl primary">📷 촬영</span></label>
+<label><input type="file" accept="image/*" id="galInput"><span class="lbl sec">🖼 앨범에서</span></label>
+</div>
+<img id="preview" alt="">
+<progress id="prog" max="100" value="0"></progress>
+<div class="status" id="status"></div>
+<div class="opt"><input type="checkbox" id="fuzzy" checked><label for="fuzzy">글자가 한두 개 다르게 읽힌 것도 찾기 (확인 필요 표시)</label></div>
+<div class="hint">성분표나 원산지 표기를 화면에 크게, 정면에서, 빛 반사 없이 찍을수록 잘 읽어요.</div>
+</div>
+
+<div class="card" id="resCard" style="display:none">
+<h2>3. 결과</h2>
+<div id="summary"></div>
+<div class="hint" style="margin-top:12px">읽은 글자 전체 (빨강: 찾음 / 노랑: 비슷한 글자)</div>
+<div class="ocr" id="ocrText"></div>
+<div class="hint">읽은 글자가 틀렸거나 빠졌다면 아래 칸에서 고친 뒤 다시 확인하세요.</div>
+<textarea id="editBox"></textarea>
+<button class="sec" id="recheck" style="margin-top:8px">고친 글자로 다시 확인</button>
+</div>
+
+<div class="warn">⚠️ 사진 속 글자를 완전히 정확하게 읽지는 못해요. <b>“못 찾음”은 “없음”이 아니에요.</b> 알레르기처럼 중요한 경우에는 반드시 포장지를 직접 확인하세요.</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+function normKey(k){return k.normalize('NFKC').toLowerCase().replace(/\s+/g,'');}
+function buildNorm(text){const norm=[],map=[];for(let i=0;i<text.length;i++){const ch=text[i];if(/\s/.test(ch))continue;const n=ch.normalize('NFKC').toLowerCase();for(const c of n){norm.push(c);map.push(i);}}return {s:norm.join(''),map};}
+function parseEntry(raw){return raw.split(/[\/,，、]/).map(x=>normKey(x.trim())).filter(Boolean);}
+function findMatches(text,entries,useFuzzy){
+  const {s,map}=buildNorm(text);const res=[];
+  for(const e of entries){
+    const aliases=parseEntry(e);
+    let exact=[],fuzzy=[];
+    for(const a of aliases){
+      let from=0;
+      while(true){const i=s.indexOf(a,from);if(i<0)break;exact.push([map[i],map[i+a.length-1]+1]);from=i+1;}
+      if(useFuzzy&&a.length>=3){
+        for(let i=0;i+a.length<=s.length;i++){
+          let d=0;for(let j=0;j<a.length&&d<=1;j++){if(s[i+j]!==a[j])d++;}
+          if(d===1){const r=[map[i],map[i+a.length-1]+1];if(!exact.some(x=>x[0]<r[1]&&r[0]<x[1]))fuzzy.push(r);}
+        }
+      }
+    }
+    res.push({entry:e,exact,fuzzy});
+  }
+  return res;
+}
+function renderHighlight(text,results){
+  const marks=[];
+  for(const r of results){r.exact.forEach(x=>marks.push([x[0],x[1],'hit']));r.fuzzy.forEach(x=>marks.push([x[0],x[1],'maybe']));}
+  marks.sort((a,b)=>a[0]-b[0]||(a[2]==='hit'?-1:1));
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let out='',pos=0;
+  for(const m of marks){
+    if(m[1]<=pos)continue;
+    const st=Math.max(m[0],pos);
+    out+=esc(text.slice(pos,st))+'<mark class="'+m[2]+'">'+esc(text.slice(st,m[1]))+'</mark>';
+    pos=m[1];
+  }
+  return out+esc(text.slice(pos));
+}
+
+const $ = id => document.getElementById(id);
+let keywords = [];
+try { keywords = JSON.parse(localStorage.getItem('kw') || '[]'); } catch(e) {}
+function saveKw(){ localStorage.setItem('kw', JSON.stringify(keywords)); }
+function drawChips(){
+  const box = $('chips'); box.innerHTML = '';
+  if(!keywords.length){ box.innerHTML = '<span class="hint">아직 등록한 단어가 없어요.</span>'; return; }
+  keywords.forEach((k,i)=>{
+    const c = document.createElement('div'); c.className='chip';
+    const t = document.createElement('span'); t.textContent = k;
+    const b = document.createElement('button'); b.className='danger'; b.textContent='✕'; b.setAttribute('aria-label','삭제');
+    b.onclick = ()=>{ keywords.splice(i,1); saveKw(); drawChips(); if(lastText) runCheck(lastText); };
+    c.append(t,b); box.appendChild(c);
+  });
+}
+function addKw(){
+  const v = $('kwInput').value.trim();
+  if(!v) return;
+  if(!keywords.some(k=>normKey(k)===normKey(v))) keywords.push(v);
+  $('kwInput').value=''; saveKw(); drawChips(); if(lastText) runCheck(lastText);
+}
+$('addBtn').onclick = addKw;
+$('kwInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addKw(); }});
+drawChips();
+
+let lastText = '';
+function runCheck(text){
+  lastText = text;
+  $('resCard').style.display = 'block';
+  const results = findMatches(text, keywords, $('fuzzy').checked);
+  const hits = results.filter(r=>r.exact.length);
+  const maybes = results.filter(r=>!r.exact.length && r.fuzzy.length);
+  const none = results.filter(r=>!r.exact.length && !r.fuzzy.length);
+  let html = '';
+  if(!keywords.length) html += '<div class="result none">등록한 단어가 없어요. 위에서 먼저 단어를 추가하세요.</div>';
+  if(hits.length) html += '<div class="result found"><b>찾았어요</b><br>' + hits.map(r=>r.entry+' ('+r.exact.length+'곳)').join('<br>') + '</div>';
+  if(maybes.length) html += '<div class="result maybe-box"><b>비슷한 글자가 있어요 (확인 필요)</b><br>' + maybes.map(r=>r.entry).join('<br>') + '</div>';
+  if(keywords.length && none.length) html += '<div class="result none"><b>읽은 글자 중에는 없었어요</b><br>' + none.map(r=>r.entry).join(', ') + '<br><small>못 읽은 부분이 있을 수 있어요. 포장지를 직접 확인하세요.</small></div>';
+  $('summary').innerHTML = html;
+  $('ocrText').innerHTML = renderHighlight(text, results) || '<span class="hint">읽은 글자가 없어요.</span>';
+  $('editBox').value = text;
+}
+$('recheck').onclick = ()=> runCheck($('editBox').value);
+$('fuzzy').onchange = ()=>{ if(lastText) runCheck(lastText); };
+
+function prepImage(file){
+  return new Promise((resolve,reject)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{
+      const MAX = 2200;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const scale = Math.min(MAX/Math.max(w,h), 2);
+      w = Math.round(w*scale); h = Math.round(h*scale);
+      const cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      const d = ctx.getImageData(0,0,w,h); const p = d.data;
+      let lo=255, hi=0;
+      for(let i=0;i<p.length;i+=4){ const g=(p[i]*0.299+p[i+1]*0.587+p[i+2]*0.114)|0; p[i]=p[i+1]=p[i+2]=g; if(g<lo)lo=g; if(g>hi)hi=g; }
+      const range = Math.max(hi-lo,1);
+      for(let i=0;i<p.length;i+=4){ const v=Math.max(0,Math.min(255,((p[i]-lo)/range)*255)); p[i]=p[i+1]=p[i+2]=v; }
+      ctx.putImageData(d,0,0);
+      cv.toBlob(b=>{ resolve({blob:b,url}); },'image/png');
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+let worker = null;
+async function getWorker(){
+  if(worker) return worker;
+  $('status').textContent = '글자 읽기 엔진을 준비하는 중… (처음 한 번은 1분 정도 걸릴 수 있어요)';
+  worker = await Tesseract.createWorker('kor+eng', 1, {
+    logger: m=>{
+      if(m.status==='recognizing text'){ $('prog').value = Math.round(m.progress*100); $('status').textContent = '글자를 읽는 중… '+Math.round(m.progress*100)+'%'; }
+    }
+  });
+  return worker;
+}
+
+async function handleFile(file){
+  if(!file) return;
+  try{
+    $('prog').style.display='block'; $('prog').value=0;
+    $('status').textContent='사진을 준비하는 중…';
+    const {blob,url} = await prepImage(file);
+    $('preview').src = url; $('preview').style.display='block';
+    const w = await getWorker();
+    const {data} = await w.recognize(blob);
+    $('status').textContent = '읽기가 끝났어요.';
+    runCheck((data.text||'').trim());
+    $('resCard').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    console.error(e);
+    $('status').textContent = '읽는 중 문제가 생겼어요. 인터넷 연결을 확인하고 다시 시도하세요. (' + (e && e.message ? e.message : e) + ')';
+  }finally{
+    $('prog').style.display='none';
+  }
+}
+$('camInput').onchange = e=>{ handleFile(e.target.files[0]); e.target.value=''; };
+$('galInput').onchange = e=>{ handleFile(e.target.files[0]); e.target.value=''; };
+</script>
+</body>
+</html>
