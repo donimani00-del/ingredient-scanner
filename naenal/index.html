@@ -909,6 +909,13 @@ document.querySelectorAll('.tbtn').forEach(b=>{
     const info = TYPE[t];
     const g = groups(sj);
     const ranked = ORDER.slice().sort((a,b) => g[b] - g[a]).slice(0,3);
+    const total = ORDER.reduce((n,k) => n + g[k], 0) || 1;
+    let acc = 0;
+    const pct = ORDER.map((k, i) => {
+      let v = i === ORDER.length - 1 ? 100 - acc : Math.round(g[k]/total*100);
+      acc += v;
+      return {k, v};
+    });
 
     const nameLine = child.name ? `${child.name}의 결` : '아이의 결';
     const say = sayFor(t, childDay);
@@ -925,7 +932,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
         <div class="ckid-name">${info.name}</div>
         <div class="ckid-line">${info.line}</div>
         <div class="ckid-bars">
-          ${ORDER.map(k => `<div class="ckid-bar"><span>${k}</span><i style="width:${Math.round(g[k]/8*100)}%"></i><b>${Math.round(g[k]/8*100)}%</b></div>`).join('')}
+          ${pct.map(o => `<div class="ckid-bar"><span>${o.k}</span><i style="width:${o.v}%"></i><b>${o.v}%</b></div>`).join('')}
         </div>
       </div>
 
@@ -933,8 +940,8 @@ document.querySelectorAll('.tbtn').forEach(b=>{
         <div class="ckid-lab">재능의 결</div>
         ${ranked.map(k => `
           <div class="ckid-talent">
-            <div class="ckid-tname">${TYPE[k].name}</div>
-            <div class="ckid-tline">${TYPE[k].talents[0]}</div>
+            <div class="ckid-tname">${TYPE[k].talents[0]}</div>
+            <div class="ckid-tline">${TYPE[k].name} · ${k}</div>
           </div>`).join('')}
       </div>
 
@@ -1004,6 +1011,8 @@ document.querySelectorAll('.tbtn').forEach(b=>{
       $('ckName').value = child.name || '';
       $('ckY').value = child.y; $('ckM').value = child.m; $('ckD').value = child.d;
       ckH.value = child.hh; ckMin.value = child.mi; $('ckNoTime').checked = !child.hasTime;
+    } else {
+      $('ckNoTime').checked = true;
     }
     $('ckBack').onclick = () => {
       screenChild.classList.add('hidden');
@@ -1013,8 +1022,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
       const y = +$('ckY').value, m = +$('ckM').value, d = +$('ckD').value;
       if (!y || !m || !d) { $('ckY').focus(); return; }
       const hasTime = !$('ckNoTime').checked;
-      child = { name: $('ckName').value.trim(), y, m, d, hh: +ckH.value, mi: +ckMin.value, hasTime: hasTime || !!(+ckH.value || +ckMin.value) };
-      if (hasTime) child.hasTime = true; else child.hasTime = false;
+      child = { name: $('ckName').value.trim(), y, m, d, hh: +ckH.value, mi: +ckMin.value, hasTime };
       try { localStorage.setItem(KEY, JSON.stringify(child)); } catch(e) {}
       childDay = new Date();
       showChild();
