@@ -14,7 +14,7 @@
 <style>
   @font-face{
     font-family:'Jua';
-    src:url('fonts/Jua.woff2') format('woff2');
+    src:url('fonts/Jua.woff2?v=20261209') format('woff2');
     font-weight:400; font-style:normal; font-display:swap;
   }
   /* 아보카동 — Pear Type Foundry(이희배), SIL OFL 1.1, 임베딩 허용 */
@@ -208,6 +208,11 @@
   .cp-btn{display:inline-block; margin-top:7px; padding:4px 9px; border-radius:999px; border:1px solid var(--line);
           background:var(--paper); color:var(--ink); font-family:var(--f-small); font-size:11px; text-decoration:none}
   .cp-btn:active{opacity:.75}
+  .time-box{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+            border:1px dashed var(--line); border-radius:13px; padding:10px 12px; margin-top:8px}
+  .time-box .k{font-family:var(--f-small); font-size:11px; letter-spacing:.08em; color:var(--sub); margin:0}
+  .time-chips{display:flex; flex-wrap:wrap; gap:6px}
+  .time-chip{font-size:12.5px; padding:3px 9px; border-radius:999px; background:var(--paper); border:1px solid var(--line)}
   .note{font-family:var(--f-small); margin-top:18px; font-size:11px; color:var(--sub); line-height:1.55}
   .footlink{font-family:var(--f-small); font-size:12px; color:var(--sub); text-align:center; margin-top:16px}
   .footlink button{background:none;border:0;color:var(--sub);font-family:inherit;font-size:12px;text-decoration:underline;padding:4px}
@@ -702,9 +707,9 @@ function renderDetail(){
       </div>
     </div>
     <div class="cp-notice">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
-    <div class="box" style="margin-top:8px">
+    <div class="time-box">
       <div class="k">좋은 시간</div>
-      <div class="v">${info.hours.length ? info.hours.join('<br>') : '따로 없음'}</div>
+      <div class="time-chips">${info.hours.length ? info.hours.map(h=>`<span class="time-chip">${h}</span>`).join('') : '<span class="time-chip">따로 없음</span>'}</div>
     </div>
 
     <div class="block">
