@@ -14,7 +14,7 @@
 <style>
   @font-face{
     font-family:'Jua';
-    src:url('fonts/Jua.woff2?v=20261210') format('woff2');
+    src:url('fonts/Jua.woff2?v=20261210b') format('woff2');
     font-weight:400; font-style:normal; font-display:swap;
   }
   /* 아보카동 — Pear Type Foundry(이희배), SIL OFL 1.1, 임베딩 허용 */
@@ -1175,33 +1175,37 @@ document.querySelectorAll('.tbtn').forEach(b=>{
     return null;
   }
 
-  function judgeCoin(heads, todayInf, gz){
+  function judgeCoin(heads, todayInf, gz, pKey){
     const s = todayInf.score;
     const sip = todayInf.ss;
     const goodDay = s >= 68;
     const careDay = s < 55;
-    if(heads === 3 && !careDay){
-      return {
-        title:'오늘 바로 밀어도 돼요!',
-        why:`엽전 3개 전부 앞면(양)이 나왔고, 오늘 ${gz}일(${sip} · ${s}점) 흐름도 받쳐 줍니다. 미루던 결정이라면 오늘 움직이는 편이 유리해요.`
-      };
-    }
-    if((heads >= 2 && goodDay) || (heads === 3 && careDay)){
-      return {
-        title:'작게 시작해 보세요',
-        why:`엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 기운이에요. 한 번에 크게 결정하기보다 가볍게 맛보거나 1차만 진행하면 무리가 없어요.`
-      };
-    }
-    if(heads === 0 || (heads <= 1 && careDay)){
-      return {
-        title:'오늘은 한 번 더 묵히세요',
-        why:`앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 기운이 새기 쉬운 날이에요. 하루이틀만 미뤄도 훨씬 나은 조건이 보여요.`
-      };
-    }
-    return {
-      title:'반반이에요, 작은 쪽만 먼저요',
-      why:`엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난하지만 확 쏠리는 날은 아니에요. 큰돈·큰 약속은 아끼고 가벼운 부분만 먼저 해보세요.`
+    const copy = {
+      buy: {
+        go: ['오늘 사셔도 좋아요!', `엽전 3개 전부 앞면(양)에 오늘 ${gz}일(${sip} · ${s}점) 흐름도 받쳐 줍니다. 미루던 물건이라면 오늘 들이기 좋아요.`],
+        soft: ['꼭 필요한 것만 챙겨 보세요', `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 기운이에요. 한 번에 크게 지르기보다 꼭 필요한 1개만 담으면 무리가 없어요.`],
+        wait: ['오늘은 지갑 닫아 두세요', `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 기운이 새기 쉬운 날이에요. 하루이틀만 미뤄도 더 좋은 조건이 보여요.`],
+        half: ['당장 필요한지 한 번만 더요', `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난한 편이에요. 충동 구매는 피하고 내일까지 생각나면 그때 사세요.`]
+      },
+      msg: {
+        go: ['지금 바로 연락해 보세요!', `엽전 3개 전부 앞면(양)에 오늘 ${gz}일(${sip} · ${s}점) 흐름도 좋아요. 망설이던 안부나 답장, 오늘 먼저 건네기 좋은 날이에요.`],
+        soft: ['가볍게 안부부터 건네 보세요', `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 기운이에요. 무거운 얘기보다 짧은 인사나 가벼운 톡으로 시작하면 잘 풀려요.`],
+        wait: ['오늘은 한 템포 쉬어 가세요', `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 말이나 마음이 엇갈리기 쉬워요. 며칠 뒤에 연락하는 편이 편해요.`],
+        half: ['짧은 안부 한 줄 정도만 먼저요', `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난한 흐름이에요. 길게 설명하기보다 가벼운 한 마디로 분위기만 보세요.`]
+      },
+      def: {
+        go: ['오늘 바로 밀어도 돼요!', `엽전 3개 전부 앞면(양)이 나왔고, 오늘 ${gz}일(${sip} · ${s}점) 흐름도 받쳐 줍니다. 미루던 결정이라면 오늘 움직이는 편이 유리해요.`],
+        soft: ['작게 시작해 보세요', `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 기운이에요. 한 번에 크게 결정하기보다 가볍게 맛보거나 1차만 진행하면 무리가 없어요.`],
+        wait: ['오늘은 한 번 더 묵히세요', `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 기운이 새기 쉬운 날이에요. 하루이틀만 미뤄도 훨씬 나은 조건이 보여요.`],
+        half: ['반반이에요, 가벼운 쪽만 먼저요', `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난하지만 확 쏠리는 날은 아니에요. 큰 약속은 아끼고 가벼운 부분만 먼저 해보세요.`]
+      }
     };
+    const c = copy[pKey] || copy.def;
+    let pick = c.half;
+    if(heads === 3 && !careDay) pick = c.go;
+    else if((heads >= 2 && goodDay) || (heads === 3 && careDay)) pick = c.soft;
+    else if(heads === 0 || (heads <= 1 && careDay)) pick = c.wait;
+    return { title: pick[0], why: pick[1] };
   }
 
   function renderCoinScreen(selectedPreset){
@@ -1210,7 +1214,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
     const y = now.getFullYear(), m = now.getMonth()+1, d = now.getDate();
     const todayInf = dayInfo(y, m, d, ME);
     const todayGZ = gzStr(y, m, d);
-    const pKey = selectedPreset || 'buy';
+    let pKey = selectedPreset || 'buy';
     const pre = PRESETS.find(x=>x.k===pKey) || PRESETS[0];
 
     coinBody.innerHTML = `
@@ -1238,9 +1242,10 @@ document.querySelectorAll('.tbtn').forEach(b=>{
       btn.onclick = ()=>{
         coinBody.querySelectorAll('.coin-chip').forEach(b=>b.classList.remove('on'));
         btn.classList.add('on');
-        const item = PRESETS.find(x=>x.k===btn.dataset.k);
+        pKey = btn.dataset.k;
+        const item = PRESETS.find(x=>x.k===pKey);
         $('coinQ').value = item ? item.q : '';
-        if(btn.dataset.k === 'custom') $('coinQ').focus();
+        if(pKey === 'custom') $('coinQ').focus();
       };
     });
 
@@ -1269,7 +1274,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
       setTimeout(()=>{
         const heads = res.reduce((a,b)=>a+b, 0);
         const qTxt = $('coinQ').value.trim();
-        const j = judgeCoin(heads, todayInf, todayGZ);
+        const j = judgeCoin(heads, todayInf, todayGZ, pKey);
         const nextGood = findNextGoodDay();
         const nextHtml = nextGood ? `
           <div class="coin-next">
