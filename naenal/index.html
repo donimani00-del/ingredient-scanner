@@ -14,7 +14,7 @@
 <style>
   @font-face{
     font-family:'Jua';
-    src:url('fonts/Jua.woff2?v=20261210b') format('woff2');
+    src:url('fonts/Jua.woff2?v=20261210c') format('woff2');
     font-weight:400; font-style:normal; font-display:swap;
   }
   /* 아보카동 — Pear Type Foundry(이희배), SIL OFL 1.1, 임베딩 허용 */
@@ -1175,7 +1175,18 @@ document.querySelectorAll('.tbtn').forEach(b=>{
     return null;
   }
 
-  function judgeCoin(heads, todayInf, gz, pKey){
+  function detectTopic(pKey, qTxt){
+    if(pKey === 'buy') return 'buy';
+    if(pKey === 'msg') return 'msg';
+    const q = (qTxt || '').replace(/\s+/g,'');
+    if(/살까|사도|결제|쇼핑|주문|지출|돈|주식|코인|투자|계약|집|차|대출|적금|카드/.test(q)) return 'buy';
+    if(/연락|카톡|톡|전화|고백|만날|데이트|소개팅|연애|친구|화해|사과|답장/.test(q)) return 'msg';
+    if(/이직|퇴사|지원|면접|취업|시험|공부|합격|사업|창업|발표|보고|일|프로젝트|제안/.test(q)) return 'work';
+    if(/먹을|시킬|치킨|야식|커피|술|머리|파마|염색|여행|놀러|운동|갈까|쉴까/.test(q)) return 'life';
+    return 'def';
+  }
+
+  function judgeCoin(heads, todayInf, gz, pKey, qTxt){
     const s = todayInf.score;
     const sip = todayInf.ss;
     const goodDay = s >= 68;
@@ -1184,16 +1195,27 @@ document.querySelectorAll('.tbtn').forEach(b=>{
     if((heads === 3 && !careDay) || (heads === 2 && goodDay)) level = 'go';
     else if(heads === 0 || (heads === 1 && !goodDay)) level = 'no';
 
+    const topic = detectTopic(pKey, qTxt);
     const reason = {
       buy: {
-        go: `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 흐름도 좋아요. 고민하던 물건이라면 오늘 사셔도 무리가 없어요.`,
+        go: `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 흐름도 좋아요. 고민하던 소비·결정이라면 오늘 진행해도 무리가 없어요.`,
         mid: `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 반반이에요. 당장 꼭 필요한 것만 고르거나 내일까지 한 번만 더 보세요.`,
         no: `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 지출이 새기 쉬워요. 오늘은 지갑을 닫아 두는 편이 이득이에요.`
       },
       msg: {
-        go: `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 흐름도 받쳐 줍니다. 망설이던 연락이라면 오늘 먼저 건네 보세요.`,
-        mid: `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난한 흐름이에요. 무거운 얘기 대신 짧은 안부 한 줄 정도만 먼저 보내 보세요.`,
-        no: `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 말이나 마음이 엇갈리기 쉬워요. 며칠 뒤에 연락하는 편이 편해요.`
+        go: `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 흐름도 받쳐 줍니다. 망설이던 연락이나 마음 표현, 오늘 먼저 건네 보세요.`,
+        mid: `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난한 흐름이에요. 무거운 얘기 대신 짧은 안부 한 줄 정도만 먼저 꺼내 보세요.`,
+        no: `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 말이나 마음이 엇갈리기 쉬워요. 며칠 뒤에 다가가는 편이 편해요.`
+      },
+      work: {
+        go: `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 기세가 좋아요. 준비해 둔 일이나 도전이라면 오늘 바로 내밀어 보세요.`,
+        mid: `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 반반이에요. 한 번에 크게 결정하기보다 자료 점검이나 작은 테스트부터 해보세요.`,
+        no: `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 막히기 쉬운 자리예요. 오늘은 다듬기만 하고 며칠 뒤 좋은 날에 내세요.`
+      },
+      life: {
+        go: `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 기분도 따라주는 날이에요. 고민 말고 오늘 기분 좋게 즐겨 보세요!`,
+        mid: `엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난해요. 과하지 않게 가벼운 선에서만 즐기면 딱 좋아요.`,
+        no: `앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 괜히 후회하기 쉬워요. 오늘은 참았다가 다음 기회에 하는 게 낫겠어요.`
       },
       def: {
         go: `엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 흐름도 좋아요. 미루던 결정이라면 오늘 바로 움직여도 좋아요.`,
@@ -1202,7 +1224,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
       }
     };
     const title = level === 'go' ? '해!' : (level === 'no' ? '안 돼!' : '중간이야');
-    const c = reason[pKey] || reason.def;
+    const c = reason[topic] || reason.def;
     return { title, why: c[level] };
   }
 
@@ -1272,7 +1294,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
       setTimeout(()=>{
         const heads = res.reduce((a,b)=>a+b, 0);
         const qTxt = $('coinQ').value.trim();
-        const j = judgeCoin(heads, todayInf, todayGZ, pKey);
+        const j = judgeCoin(heads, todayInf, todayGZ, pKey, qTxt);
         const nextGood = findNextGoodDay();
         const nextHtml = nextGood ? `
           <div class="coin-next">
