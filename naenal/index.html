@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>내날 — 오늘의 결</title>
-<meta name="description" content="생년월일만 넣으면 매일 아침, 오늘의 결을 알려줍니다. 좋은 날·보통인 날·조심할 날과 오늘의 색, 코디, 기운 보강 아이템까지.">
+<meta name="description" content="생년월일만 넣으면 매일 아침, 오늘의 결을 알려줍니다. 아이의 결도 볼 수 있어요.">
 <meta property="og:title" content="내날 — 오늘의 결">
 <meta property="og:description" content="생년월일만 넣으면 끝. 매일 아침 10초, 오늘의 결.">
 <meta property="og:image" content="og.png">
@@ -211,6 +211,28 @@
   .pil{border:1px solid var(--line); border-radius:11px; padding:8px 4px; text-align:center; background:var(--paper)}
   .pil .k{font-family:var(--f-small); font-size:10px; color:var(--sub)}
   .pil .v{font-size:16px; margin-top:1px}
+  .go.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);margin-top:10px}
+  .ckid-head{margin:6px 0 14px}
+  .ckid-title{font-size:22px}
+  .ckid-sub{font-family:var(--f-small);font-size:12px;color:var(--sub);margin-top:6px}
+  .ckid-card{background:var(--paper2);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+  .ckid-lab{font-family:var(--f-small);font-size:11px;letter-spacing:.08em;color:var(--sub)}
+  .ckid-name{font-size:19px;margin-top:6px}
+  .ckid-line{font-family:var(--f-small);font-size:13px;line-height:1.6;color:var(--sub);margin-top:6px}
+  .ckid-bars{margin-top:12px;display:grid;gap:6px}
+  .ckid-bar{display:grid;grid-template-columns:38px 1fr 34px;align-items:center;gap:8px;font-family:var(--f-small);font-size:11px;color:var(--sub)}
+  .ckid-bar i{display:block;height:7px;border-radius:6px;background:var(--t-very)}
+  .ckid-bar b{font-weight:600;text-align:right;color:var(--ink)}
+  .ckid-talent{border-top:1px dashed var(--line);padding:10px 0}
+  .ckid-talent:first-of-type{border-top:0}
+  .ckid-tname{font-size:14px}
+  .ckid-tline{font-family:var(--f-small);font-size:12px;color:var(--sub);margin-top:3px}
+  .ckid-say{background:var(--t-very);border-radius:20px;padding:18px;margin-top:14px}
+  .ckid-quote{font-size:20px;line-height:1.5;margin-top:10px}
+  .ckid-day{display:flex;align-items:center;justify-content:space-between;font-family:var(--f-small);font-size:11px;color:var(--sub);margin-top:12px}
+  .ckid-nav{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:transparent;font-size:15px;color:inherit}
+  .ckid-act{font-family:var(--f-small);font-size:12.5px;line-height:1.6;color:var(--ink);background:var(--paper2);border-radius:14px;padding:10px 12px;margin-top:10px}
+  .ckid-act b{display:block;font-size:10.5px;color:var(--sub);margin-bottom:3px;letter-spacing:.06em}
   .themes{display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line)}
   .themes .lab{font-family:var(--f-small); font-size:11px; letter-spacing:.1em; color:var(--sub); margin-right:2px}
   .tbtn{width:34px;height:34px;border-radius:50%; border:2px solid transparent; background:none; padding:0; display:grid;place-items:center}
@@ -254,6 +276,7 @@
   </div>
 
   <button class="go" id="btnGo">달력 보기</button>
+  <button class="go ghost" id="btnChildFromInput">아이의 결 보기</button>
   <div class="note">음력 생일이면 양력으로 바꿔 넣어 주세요. 시간을 모르면 세 기둥으로 계산합니다.</div>
 </section>
 
@@ -297,8 +320,10 @@
     <button class="tbtn" data-t="e" aria-label="복숭아"><i style="background:linear-gradient(135deg,#E9F6C6 0 50%,#F6AFC2 50% 100%)"></i></button>
     <button class="tbtn" data-t="f" aria-label="네이비"><i style="background:linear-gradient(135deg,#F6EBC8 0 50%,#DCE7F0 50% 100%)"></i></button>
   </div>
-  <div class="footlink"><button id="btnEdit">내 사주 다시 넣기</button></div>
+  <div class="footlink"><button id="btnChild">아이의 결 보기</button> · <button id="btnEdit">내 사주 다시 넣기</button></div>
 </section>
+
+<section id="screenChild" class="hidden"><div id="ckidBody"></div></section>
 
 <script>
 /* ================= 기본 데이터 ================= */
@@ -723,6 +748,292 @@ document.querySelectorAll('.tbtn').forEach(b=>{
     startApp(p);
   }
 })();
+/* 아이 결 — 화면과 계산 */
+(function(){
+  const TYPE = {
+    비겁: {
+      name: '내 힘으로 서는 아이',
+      line: '스스로 정하고 싶은 마음이 큰 결이에요. 누가 정해 주면 힘이 빠지고, 자기가 고르면 끝까지 갑니다.',
+      talents: ['스스로 결정하고 밀고 나가는 힘', '혼자서도 해내는 추진력', '내 것을 지키는 경계심'],
+      acts: ['오늘 뭘 할지 아이가 먼저 정하게 두기', '고를 것이 두 개면 아이에게 고르게 하기', '혼자 해보게 두고 3분만 기다려 주기'],
+      says: [
+        '오늘은 네가 정해 봐. 엄마는 기다릴게.',
+        '네가 고른 거니까, 어떻게 됐는지도 네가 말해 줄래?',
+        '엄마가 도와줄까? 아니면 혼자 해볼래?',
+        '네 방식대로 해도 괜찮아. 결과는 같이 보자.',
+        '친구랑 달라도 괜찮아. 다른 게 뭐가 좋았어?',
+        '네가 제일 잘하는 게 뭐라고 생각해?',
+        '오늘 스스로 해낸 거 하나 말해 볼래?',
+        '네 물건은 네가 정리하는 게 좋겠다.',
+        '싫으면 싫다고 말해도 돼. 대신 이유도 같이 말해 주자.',
+        '같이 할 때는 차례를 지키자. 네 차례도 꼭 있어.',
+        '오늘 네가 정한 규칙 하나만 알려 줄래?',
+        '오늘 하루 중에 제일 뿌듯했던 건 뭐야?'
+      ]
+    },
+    식상: {
+      name: '표현하는 아이',
+      line: '말과 그림, 만드는 일로 세상을 보는 결이에요. 조용히 있으면 답답해하고, 표현하면 눈이 살아납니다.',
+      talents: ['말과 그림으로 표현하는 힘', '만들어서 보여주는 힘', '재밌는 걸 찾아내는 눈'],
+      acts: ['오늘 있었던 일을 하나 물어 끝까지 듣기', '그린 것·만든 것을 이유까지 물어보기', '기분을 색이나 소리로 말해 보게 하기'],
+      says: [
+        '오늘 있었던 일, 엄마한테 들려줄래?',
+        '그거 어떻게 만들었는지 보여줄래?',
+        '노래로 만들어 볼까? 네가 가사 정해.',
+        '네 그림에서 이 부분이 제일 마음에 들어. 왜 그런지 말해 줄래?',
+        '오늘 기분을 색으로 말하면 무슨 색이야?',
+        '재밌는 생각 났어? 말해 봐, 엄마는 안 웃을게.',
+        '네가 만든 이야기, 다음엔 어떻게 될까?',
+        '엄마한테 설명해 줄래? 엄마는 잘 모르겠어.',
+        '오늘 웃긴 일 있었어? 하나만 들려줘.',
+        '네가 좋아하는 노래 한 소절 불러 줄래?',
+        '말로 하기 어려우면 그려서 알려줘도 돼.',
+        '너는 어떤 표정일 때 행복해 보여? 엄마는 웃을 때.'
+      ]
+    },
+    재성: {
+      name: '실속 있는 아이',
+      line: '눈에 보이는 것과 손에 잡히는 것에 민감한 결이에요. 셈이 빠르고 아끼는 걸 압니다.',
+      talents: ['셈하고 정리하는 감각', '실속을 고르는 눈', '계획을 세워 옮기는 힘'],
+      acts: ['용돈이나 물건 값을 같이 세어 보기', '둘 중 오래 갈 것을 고르게 하기', '안 쓰는 물건 함께 골라 정리하기'],
+      says: [
+        '오늘 쓴 거 같이 세어 볼까?',
+        '이거랑 저거 중에 뭐가 더 오래 갈까?',
+        '네 물건 중에 안 쓰는 거, 같이 골라 볼까?',
+        '이거 사려면 얼마가 필요할까? 같이 계산해 보자.',
+        '네가 아끼는 물건이 뭐야?',
+        '오늘 할 일 세 개만 정해 볼래?',
+        '이거 어디에 두면 다음에 찾기 쉬울까?',
+        '네가 아까운 건 뭐야? 엄마는 시간이 아까워.',
+        '이번 주에 하고 싶은 거 하나 말해 봐. 같이 맞춰 볼게.',
+        '네가 산 것 중에 제일 잘 산 거는 뭐야?',
+        '친구랑 나눠 쓰는 건 어때? 네 물건은 네가 정해.',
+        '오늘 한 일 중에 제일 실속 있었던 건 뭐였어?'
+      ]
+    },
+    관성: {
+      name: '규칙이 편한 아이',
+      line: '순서와 약속이 있으면 마음이 놓이는 결이에요. 책임을 맡기면 기대 이상으로 해냅니다.',
+      talents: ['순서와 약속을 지키는 힘', '끝까지 해내는 책임감', '사람들 사이를 정리하는 힘'],
+      acts: ['아이가 지킨 약속 하나를 짚어 주기', '규칙의 이유를 아이에게 물어보기', '작은 일 하나를 끝까지 맡겨 보기'],
+      says: [
+        '오늘 지킨 약속 하나 말해 볼래?',
+        '이 규칙은 왜 있을까? 네 생각은 어때?',
+        '네가 정한 순서대로 해 볼까?',
+        '시간 약속 지킨 거, 엄마가 봤어.',
+        '어려운 일도 끝까지 해낸 거 알아.',
+        '네가 도와줄 수 있는 일이 뭐가 있을까?',
+        '실수해도 괜찮아. 다음에 어떻게 할지 말해 보자.',
+        '오늘 지킨 것 중에 제일 뿌듯한 거 있어?',
+        '네가 맡은 일, 오늘 어떻게 했는지 들려줘.',
+        '규칙을 바꾸고 싶으면 이유를 말해 봐. 같이 생각해 볼게.',
+        '네가 정한 시간에 맞춰 해 볼까?',
+        '오늘 너 스스로 잘했다고 생각하는 거 하나.'
+      ]
+    },
+    인성: {
+      name: '궁금한 게 많은 아이',
+      line: '혼자 생각하고 파고들 때 힘이 차는 결이에요. 말수가 적은 날은 마음이 쉬는 날입니다.',
+      talents: ['궁금해하고 파고드는 힘', '혼자 생각을 정리하는 힘', '조용히 오래 집중하는 힘'],
+      acts: ['아이 질문 하나에 같이 찾아보기', '조용히 혼자 있는 시간을 10분 주기', '아이가 아는 걸 가르쳐 달라고 하기'],
+      says: [
+        '오늘 뭐가 제일 궁금했어?',
+        '왜 그런지 같이 찾아볼까?',
+        '네 생각은 어때? 틀려도 괜찮아.',
+        '이거 어떻게 생긴 걸까? 만져 볼래?',
+        '조용히 혼자 있고 싶은 날이야? 그럼 그렇게 해.',
+        '네가 아는 걸 엄마한테 가르쳐 줄래?',
+        '책에서 본 것 중에 신기했던 거 있어?',
+        '질문 하나만 해 봐. 엄마가 답해 볼게.',
+        '천천히 생각해도 괜찮아. 기다릴게.',
+        '이거 왜 이렇게 됐을까? 같이 상상해 보자.',
+        '네가 좋아하는 것, 자세히 설명해 줄래?',
+        '오늘 새로 알게 된 거 하나 있어?'
+      ]
+    }
+  };
+  const ORDER = ['비겁','식상','재성','관성','인성'];
+  const BR_STEM = [9,5,0,1,4,2,3,5,6,7,4,8];
+  const KEY = 'saju.child.v1';
+
+  function groups(sj){
+    const gz = [sj.yearGZ, sj.monthGZ, sj.dayGZ, sj.siGZ].filter(Boolean);
+    const stems = gz.map(g => GAN.indexOf(g[0]));
+    const branches = gz.map(g => BR_STEM[JI.indexOf(g[1])]);
+    const out = {비겁:0, 식상:0, 재성:0, 관성:0, 인성:0};
+    stems.concat(branches).forEach(g => {
+      const s = sipsinOf(g, sj.dayGan);
+      if (s === '비견' || s === '겁재') out.비겁++;
+      else if (s === '식신' || s === '상관') out.식상++;
+      else if (s === '편재' || s === '정재') out.재성++;
+      else if (s === '편관' || s === '정관') out.관성++;
+      else out.인성++;
+    });
+    return out;
+  }
+
+  function typeOf(sj){
+    const g = groups(sj);
+    return ORDER.slice().sort((a,b) => g[b] - g[a])[0];
+  }
+
+  function dayNumber(d){
+    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  }
+
+  function sayFor(t, d){
+    const list = TYPE[t].says;
+    return list[((dayNumber(d) % list.length) + list.length) % list.length];
+  }
+  function actFor(t, d){
+    const list = TYPE[t].acts;
+    return list[((dayNumber(d) * 7) % list.length + list.length) % list.length];
+  }
+
+  let child = null;
+  try { child = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) { child = null; }
+
+  const $ = id => document.getElementById(id);
+  const screenInput = $('screenInput'), screenApp = $('screenApp');
+  const screenChild = $('screenChild');
+  let childDay = new Date();
+
+  function fmtDate(d){
+    return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+  }
+
+  function showChild(){
+    if (!child) { showChildInput(); return; }
+    const sj = buildSaju(child.y, child.m, child.d, child.hh, child.mi, child.hasTime);
+    const t = typeOf(sj);
+    const info = TYPE[t];
+    const g = groups(sj);
+    const ranked = ORDER.slice().sort((a,b) => g[b] - g[a]).slice(0,3);
+
+    const nameLine = child.name ? `${child.name}의 결` : '아이의 결';
+    const say = sayFor(t, childDay);
+    const act = actFor(t, childDay);
+
+    $('ckidBody').innerHTML = `
+      <div class="ckid-head">
+        <div class="ckid-title">${nameLine}</div>
+        <div class="ckid-sub">${sj.yearGZ} · ${sj.monthGZ} · ${sj.dayGZ}${sj.siGZ ? ' · ' + sj.siGZ : ''}</div>
+      </div>
+
+      <div class="ckid-card">
+        <div class="ckid-lab">타고난 결</div>
+        <div class="ckid-name">${info.name}</div>
+        <div class="ckid-line">${info.line}</div>
+        <div class="ckid-bars">
+          ${ORDER.map(k => `<div class="ckid-bar"><span>${k}</span><i style="width:${Math.round(g[k]/8*100)}%"></i><b>${Math.round(g[k]/8*100)}%</b></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="ckid-card">
+        <div class="ckid-lab">재능의 결</div>
+        ${ranked.map(k => `
+          <div class="ckid-talent">
+            <div class="ckid-tname">${TYPE[k].name}</div>
+            <div class="ckid-tline">${TYPE[k].talents[0]}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="ckid-say">
+        <div class="ckid-lab">오늘 해주면 좋은 말</div>
+        <div class="ckid-quote">“${say}”</div>
+        <div class="ckid-day">
+          <button class="ckid-nav" id="ckPrev" aria-label="어제">‹</button>
+          <span>${fmtDate(childDay)}</span>
+          <button class="ckid-nav" id="ckNext" aria-label="내일">›</button>
+        </div>
+        <div class="ckid-act"><b>오늘 해볼 것</b> ${act}</div>
+      </div>
+
+      <div class="note" style="margin-top:18px">
+        재미로 보는 결이에요. 아이를 정하는 답이 아니라, 오늘 한 번 더 들여다보는 힌트입니다.<br>
+        아이가 실제로 하는 말과 행동이 언제나 사주보다 먼저예요.
+      </div>
+      <div class="footlink"><button id="ckEdit">아이 정보 바꾸기</button></div>
+    `;
+    screenInput.classList.add('hidden');
+    screenApp.classList.add('hidden');
+    screenChild.classList.remove('hidden');
+    window.scrollTo(0,0);
+
+    $('ckPrev').onclick = () => { childDay.setDate(childDay.getDate()-1); showChild(); };
+    $('ckNext').onclick = () => { childDay.setDate(childDay.getDate()+1); showChild(); };
+    $('ckEdit').onclick = showChildInput;
+  }
+
+  function showChildInput(){
+    screenInput.classList.add('hidden');
+    screenApp.classList.add('hidden');
+    screenChild.classList.remove('hidden');
+    $('ckidBody').innerHTML = `
+      <div class="ckid-head">
+        <div class="ckid-title">아이의 결</div>
+        <div class="ckid-sub">아이 생년월일만 넣으면 오늘 해주면 좋은 말을 하나씩 보여 드려요.</div>
+      </div>
+      <div class="field">
+        <div class="label">아이 이름 (안 넣어도 돼요)</div>
+        <input id="ckName" type="text" placeholder="이름" style="width:100%">
+      </div>
+      <div class="field">
+        <div class="label">태어난 날 (양력)</div>
+        <div class="row">
+          <input id="ckY" type="number" inputmode="numeric" placeholder="0000" min="1930" max="2060">
+          <input id="ckM" type="number" inputmode="numeric" placeholder="00" min="1" max="12">
+          <input id="ckD" type="number" inputmode="numeric" placeholder="00" min="1" max="31">
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">태어난 시간</div>
+        <div class="row">
+          <select id="ckH"></select>
+          <select id="ckMin"></select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="ckNoTime"> 태어난 시간은 몰라요</label>
+      <button class="go" id="ckGo">아이 결 보기</button>
+      <div class="footlink"><button id="ckBack">달력으로 돌아가기</button></div>
+    `;
+    const ckH = $('ckH'), ckMin = $('ckMin');
+    for (let i=0;i<24;i++) ckH.add(new Option(String(i).padStart(2,'0')+'시', i));
+    for (let i=0;i<60;i++) ckMin.add(new Option(String(i).padStart(2,'0')+'분', i));
+    if (child) {
+      $('ckName').value = child.name || '';
+      $('ckY').value = child.y; $('ckM').value = child.m; $('ckD').value = child.d;
+      ckH.value = child.hh; ckMin.value = child.mi; $('ckNoTime').checked = !child.hasTime;
+    }
+    $('ckBack').onclick = () => {
+      screenChild.classList.add('hidden');
+      if (child) { screenApp.classList.remove('hidden'); } else { screenInput.classList.remove('hidden'); }
+    };
+    $('ckGo').onclick = () => {
+      const y = +$('ckY').value, m = +$('ckM').value, d = +$('ckD').value;
+      if (!y || !m || !d) { $('ckY').focus(); return; }
+      const hasTime = !$('ckNoTime').checked;
+      child = { name: $('ckName').value.trim(), y, m, d, hh: +ckH.value, mi: +ckMin.value, hasTime: hasTime || !!(+ckH.value || +ckMin.value) };
+      if (hasTime) child.hasTime = true; else child.hasTime = false;
+      try { localStorage.setItem(KEY, JSON.stringify(child)); } catch(e) {}
+      childDay = new Date();
+      showChild();
+    };
+  }
+
+  window.openChild = function(){
+    childDay = new Date();
+    if (child) showChild(); else showChildInput();
+  };
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const a = $('btnChildFromInput');
+    if (a) a.onclick = window.openChild;
+    const b = $('btnChild');
+    if (b) b.onclick = window.openChild;
+  });
+})();
+
 </script>
 </body>
 </html>
