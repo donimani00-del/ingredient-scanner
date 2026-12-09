@@ -1158,22 +1158,25 @@ document.querySelectorAll('.tbtn').forEach(b=>{
   const screenCoin = $('screenCoin');
   const coinBody = $('coinBody');
 
+  const WDAYS = ['일','월','화','수','목','금','토'];
+  function gzStr(y,m,d){ const i = gzIndex(Date.UTC(y,m-1,d)); return GAN[i%10]+JI[i%12]; }
+
   function findNextGoodDay(){
+    if(!ME) return null;
     const base = new Date();
     for(let i=1; i<=14; i++){
       const d = new Date(base.getFullYear(), base.getMonth(), base.getDate()+i);
-      const inf = dayInfo(d.getFullYear(), d.getMonth()+1, d.getDate());
+      const inf = dayInfo(d.getFullYear(), d.getMonth()+1, d.getDate(), ME);
       if(inf.grade === '아주 좋음' || inf.grade === '좋음'){
-        return {y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate(), w:WDAY[d.getDay()], inf};
+        return {y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate(), w:WDAYS[d.getDay()], inf};
       }
     }
     return null;
   }
 
-  function judgeCoin(heads, todayInf, q){
+  function judgeCoin(heads, todayInf, gz){
     const s = todayInf.score;
-    const sip = todayInf.sipsin;
-    const gz = todayInf.dayGZ;
+    const sip = todayInf.ss;
     const goodDay = s >= 68;
     const careDay = s < 55;
     if(heads === 3 && !careDay){
@@ -1201,15 +1204,18 @@ document.querySelectorAll('.tbtn').forEach(b=>{
   }
 
   function renderCoinScreen(selectedPreset){
+    if(!ME) return;
     const now = new Date();
-    const todayInf = dayInfo(now.getFullYear(), now.getMonth()+1, now.getDate());
+    const y = now.getFullYear(), m = now.getMonth()+1, d = now.getDate();
+    const todayInf = dayInfo(y, m, d, ME);
+    const todayGZ = gzStr(y, m, d);
     const pKey = selectedPreset || 'buy';
     const pre = PRESETS.find(x=>x.k===pKey) || PRESETS[0];
 
     coinBody.innerHTML = `
       <div class="ckid-head">
         <div class="ckid-title">🪙 오늘 할까 말까?</div>
-        <div class="ckid-sub">내 오늘 결(${todayInf.dayGZ}일 · ${todayInf.sipsin} · ${todayInf.score}점)과 엽전 3개로 짚어 봐요.</div>
+        <div class="ckid-sub">내 오늘 결(${todayGZ}일 · ${todayInf.ss} · ${todayInf.score}점)과 엽전 3개로 짚어 봐요.</div>
       </div>
       <div class="coin-chips">
         ${PRESETS.map(p=>`<button class="coin-chip${p.k===pKey?' on':''}" data-k="${p.k}">${p.label}</button>`).join('')}
@@ -1262,7 +1268,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
       setTimeout(()=>{
         const heads = res.reduce((a,b)=>a+b, 0);
         const qTxt = $('coinQ').value.trim();
-        const j = judgeCoin(heads, todayInf, qTxt);
+        const j = judgeCoin(heads, todayInf, todayGZ);
         const nextGood = findNextGoodDay();
         const nextHtml = nextGood ? `
           <div class="coin-next">
