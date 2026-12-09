@@ -204,11 +204,10 @@
   .box{border:1px dashed var(--line); border-radius:13px; padding:10px 11px}
   .box .k{font-family:var(--f-small); font-size:10.5px; letter-spacing:.1em; color:var(--sub); margin-bottom:3px}
   .box .v{font-size:13px}
-  .cp-notice{font-family:var(--f-small); font-size:11px; color:var(--sub); margin-top:15px; line-height:1.45}
+  .cp-notice{font-family:var(--f-small); font-size:11px; color:var(--sub); margin-top:12px; line-height:1.45}
   .cp-btn{display:inline-block; margin-top:7px; padding:4px 9px; border-radius:999px; border:1px solid var(--line);
           background:var(--paper); color:var(--ink); font-family:var(--f-small); font-size:11px; text-decoration:none}
   .cp-btn:active{opacity:.75}
-  .row2.with-cp{margin-top:7px}
   .note{font-family:var(--f-small); margin-top:18px; font-size:11px; color:var(--sub); line-height:1.55}
   .footlink{font-family:var(--f-small); font-size:12px; color:var(--sub); text-align:center; margin-top:16px}
   .footlink button{background:none;border:0;color:var(--sub);font-family:inherit;font-size:12px;text-decoration:underline;padding:4px}
@@ -510,6 +509,13 @@ const OE_COUPANG = [
   {label:'홈카페 유리컵 보기', url:'https://link.coupang.com/a/jll8XNCjTg'},
   {label:'아로마 입욕제 보기', url:'https://link.coupang.com/a/jlmannoRkO'}
 ];
+const OE_LOOK_COUPANG = [
+  {label:'초록 코디·가디건 보기', url:'https://link.coupang.com/a/jlmsSBFZRs'},
+  {label:'빨강 코디·머플러 보기', url:'https://link.coupang.com/a/jlmuaIsurc'},
+  {label:'베이지 코디·코트 보기', url:'https://link.coupang.com/a/jlmvsYi8jc'},
+  {label:'화이트 코디·셔츠 보기', url:'https://link.coupang.com/a/jlmw70MV2a'},
+  {label:'네이비 코디·니트 보기', url:'https://link.coupang.com/a/jlmyieK9K0'}
+];
 const OE_LOOK = [
   '초록 니트에 데님. 편한 신발이면 충분해요.',
   '빨간 니트나 스카프 하나. 나머지는 무채색으로 두세요.',
@@ -680,10 +686,10 @@ function renderDetail(){
       <div class="bhead">오늘의 기운 — ${OE_NAME[info.oe]}</div>
       <div class="chips"><span class="chip"><i style="background:${c1.hex}"></i>${c1.name}</span></div>
       <div class="outfit">${OE_LOOK[info.oe]}<br><span style="font-family:var(--f-small);font-size:11.5px;color:var(--sub)">${info.oeWhy}</span></div>
+      <a class="cp-btn" href="${OE_LOOK_COUPANG[info.oe].url}" target="_blank" rel="noopener noreferrer">${OE_LOOK_COUPANG[info.oe].label} ↗</a>
     </div>
 
-    <div class="cp-notice">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
-    <div class="row2 with-cp">
+    <div class="row2">
       <div class="box">
         <div class="k">용신 보강 · ${OE_NAME[info.yongOe]} 기운 (억부)</div>
         <div class="v">${info.yongItem}</div>
@@ -695,7 +701,8 @@ function renderDetail(){
         <a class="cp-btn" href="${OE_COUPANG[info.needOe].url}" target="_blank" rel="noopener noreferrer">${OE_COUPANG[info.needOe].label} ↗</a>
       </div>
     </div>
-    <div class="box" style="margin-top:10px">
+    <div class="cp-notice">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+    <div class="box" style="margin-top:8px">
       <div class="k">좋은 시간</div>
       <div class="v">${info.hours.length ? info.hours.join('<br>') : '따로 없음'}</div>
     </div>
