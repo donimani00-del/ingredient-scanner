@@ -1222,7 +1222,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
         ${PRESETS.map(p=>`<button class="coin-chip${p.k===pKey?' on':''}" data-k="${p.k}">${p.label}</button>`).join('')}
       </div>
       <div class="field">
-        <input id="coinQ" type="text" placeholder="고민을 한 줄로 적어 보세요 (안 써도 돼요)" maxlength="40" value="${pre.q}" style="width:100%">
+        <textarea id="coinQ" rows="2" placeholder="고민을 자유롭게 적어 보세요 (안 써도 돼요)" maxlength="80" style="width:100%; min-height:68px; resize:none; padding:12px 14px; font-family:var(--f-main); font-size:15px; line-height:1.45; border:1px solid var(--line); border-radius:12px; background:var(--paper2); color:var(--ink); box-sizing:border-box">${pre.q}</textarea>
       </div>
       <div class="coin-stage" id="coinStage">
         <div class="yeopjeon"><span>通</span><em>앞</em></div>
