@@ -14,7 +14,7 @@
 <style>
   @font-face{
     font-family:'Jua';
-    src:url('fonts/Jua.woff2?v=20261209b') format('woff2');
+    src:url('fonts/Jua.woff2?v=20261210') format('woff2');
     font-weight:400; font-style:normal; font-display:swap;
   }
   /* 아보카동 — Pear Type Foundry(이희배), SIL OFL 1.1, 임베딩 허용 */
@@ -247,6 +247,36 @@
   .tbtn{width:34px;height:34px;border-radius:50%; border:2px solid transparent; background:none; padding:0; display:grid;place-items:center}
   .tbtn.on{border-color:var(--ink)}
   .tbtn i{width:26px;height:26px;border-radius:50%; display:block; border:1px solid rgba(0,0,0,.10)}
+  .coin-entry{width:100%; margin-top:12px; padding:13px 16px; border-radius:14px; border:1px solid var(--line);
+              background:var(--paper2); color:var(--ink); display:flex; align-items:center; justify-content:space-between;
+              font-family:var(--f-main); font-size:15px; cursor:pointer; text-align:left}
+  .coin-entry small{display:block; font-family:var(--f-small); font-size:11.5px; color:var(--sub); margin-top:2px}
+  .coin-entry span.arr{font-size:18px; color:var(--sub)}
+  .coin-chips{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 10px}
+  .coin-chip{padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--paper2);
+             color:var(--ink); font-family:var(--f-small); font-size:12.5px; cursor:pointer}
+  .coin-chip.on{border-color:var(--gold); background:var(--t-very)}
+  .coin-stage{display:flex; justify-content:center; gap:18px; padding:26px 0 22px}
+  .yeopjeon{width:68px; height:68px; border-radius:50%; position:relative; display:grid; place-items:center;
+            background:radial-gradient(circle at 35% 30%, #f6df98, #c79a16 70%, #8f6b09);
+            border:3px solid #9c7710; box-shadow:0 4px 12px rgba(0,0,0,.12), inset 0 0 0 4px rgba(255,248,220,.35);
+            color:#4f3903; font-family:var(--f-main); font-size:20px; user-select:none}
+  .yeopjeon.back{background:radial-gradient(circle at 35% 30%, #e4d8be, #9b8f78 75%, #6e6452);
+                 border-color:#786d59; color:#3d372c}
+  .yeopjeon::after{content:""; position:absolute; width:15px; height:15px; background:var(--paper);
+                   border:2px solid rgba(79,57,3,.45); border-radius:2px}
+  .yeopjeon span{position:relative; z-index:1; top:-20px; font-size:13px; letter-spacing:.05em}
+  .yeopjeon em{position:relative; z-index:1; bottom:-20px; font-style:normal; font-family:var(--f-small); font-size:10px; opacity:.85}
+  .yeopjeon.spin{animation:coinSpin .85s cubic-bezier(.3,.7,.4,1)}
+  @keyframes coinSpin{0%{transform:rotateY(0) translateY(0)} 50%{transform:rotateY(540deg) translateY(-18px)} 100%{transform:rotateY(1080deg) translateY(0)}}
+  .coin-res{margin-top:16px; padding:18px 16px; border-radius:16px; background:var(--paper2); border:1px solid var(--line)}
+  .coin-verdict{font-size:21px; line-height:1.35; margin-bottom:6px}
+  .coin-why{font-family:var(--f-small); font-size:13.5px; line-height:1.65; color:var(--ink)}
+  .coin-next{margin-top:12px; padding:12px; border-radius:12px; background:var(--paper); border:1px dashed var(--line);
+             display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .coin-next-txt{font-family:var(--f-small); font-size:12.5px; line-height:1.5; color:var(--ink)}
+  .coin-jump{padding:7px 12px; border-radius:999px; border:1px solid var(--gold); background:var(--t-very);
+             color:var(--ink); font-family:var(--f-small); font-size:12px; cursor:pointer; white-space:nowrap}
   .hidden{display:none}
 </style>
 </head>
@@ -314,6 +344,10 @@
   </div>
 
   <div class="detail" id="detail"></div>
+  <button id="btnCoin" class="coin-entry">
+    <div>🪙 오늘 할까 말까? · 엽전 결정기<small>오늘 내 사주와 엽전 3개로 짚어 드려요</small></div>
+    <span class="arr">›</span>
+  </button>
 
   <div class="note">
     <b>계산 근거</b> 태어난 날의 사주와 그날의 일진을 견줘 십신·12운성·합충을 점수로 환산했습니다. 절기 시각은 한국 표준시 기준으로 계산했어요.<br>
@@ -333,6 +367,7 @@
 </section>
 
 <section id="screenChild" class="hidden"><div id="ckidBody"></div></section>
+<section id="screenCoin" class="hidden"><div id="coinBody"></div></section>
 
 <script>
 /* ================= 기본 데이터 ================= */
@@ -1108,6 +1143,162 @@ document.querySelectorAll('.tbtn').forEach(b=>{
     if (a) a.onclick = window.openChild;
     const b = $('btnChild');
     if (b) b.onclick = window.openChild;
+  });
+})();
+
+/* ================= 오늘 할까 말까 · 엽전 결정기 ================= */
+(function(){
+  const PRESETS = [
+    {k:'buy', label:'💸 이 물건 살까?', q:'이 물건 지금 살까 말까?'},
+    {k:'msg', label:'💬 먼저 연락할까?', q:'오늘 먼저 연락해 볼까?'},
+    {k:'new', label:'🚀 새 일 시작할까?', q:'이 일 오늘 시작해도 될까?'},
+    {k:'custom', label:'✍️ 직접 적기', q:''}
+  ];
+  const screenApp = $('screenApp');
+  const screenCoin = $('screenCoin');
+  const coinBody = $('coinBody');
+
+  function findNextGoodDay(){
+    const base = new Date();
+    for(let i=1; i<=14; i++){
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate()+i);
+      const inf = dayInfo(d.getFullYear(), d.getMonth()+1, d.getDate());
+      if(inf.grade === '아주 좋음' || inf.grade === '좋음'){
+        return {y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate(), w:WDAY[d.getDay()], inf};
+      }
+    }
+    return null;
+  }
+
+  function judgeCoin(heads, todayInf, q){
+    const s = todayInf.score;
+    const sip = todayInf.sipsin;
+    const gz = todayInf.dayGZ;
+    const goodDay = s >= 68;
+    const careDay = s < 55;
+    if(heads === 3 && !careDay){
+      return {
+        title:'오늘 바로 밀어도 돼요!',
+        why:`엽전 3개 전부 앞면(양)이 나왔고, 오늘 ${gz}일(${sip} · ${s}점) 흐름도 받쳐 줍니다. 미루던 결정이라면 오늘 움직이는 편이 유리해요.`
+      };
+    }
+    if((heads >= 2 && goodDay) || (heads === 3 && careDay)){
+      return {
+        title:'작게 시작해 보세요',
+        why:`엽전 앞면 ${heads}개에 오늘 ${gz}일(${sip} · ${s}점) 기운이에요. 한 번에 크게 결정하기보다 가볍게 맛보거나 1차만 진행하면 무리가 없어요.`
+      };
+    }
+    if(heads === 0 || (heads <= 1 && careDay)){
+      return {
+        title:'오늘은 한 번 더 묵히세요',
+        why:`앞면이 ${heads}개뿐이고 오늘 ${gz}일(${sip} · ${s}점)은 기운이 새기 쉬운 날이에요. 하루이틀만 미뤄도 훨씬 나은 조건이 보여요.`
+      };
+    }
+    return {
+      title:'반반이에요, 작은 쪽만 먼저요',
+      why:`엽전 앞면 ${heads}개, 오늘 ${gz}일(${sip} · ${s}점)은 무난하지만 확 쏠리는 날은 아니에요. 큰돈·큰 약속은 아끼고 가벼운 부분만 먼저 해보세요.`
+    };
+  }
+
+  function renderCoinScreen(selectedPreset){
+    const now = new Date();
+    const todayInf = dayInfo(now.getFullYear(), now.getMonth()+1, now.getDate());
+    const pKey = selectedPreset || 'buy';
+    const pre = PRESETS.find(x=>x.k===pKey) || PRESETS[0];
+
+    coinBody.innerHTML = `
+      <div class="ckid-head">
+        <div class="ckid-title">🪙 오늘 할까 말까?</div>
+        <div class="ckid-sub">내 오늘 결(${todayInf.dayGZ}일 · ${todayInf.sipsin} · ${todayInf.score}점)과 엽전 3개로 짚어 봐요.</div>
+      </div>
+      <div class="coin-chips">
+        ${PRESETS.map(p=>`<button class="coin-chip${p.k===pKey?' on':''}" data-k="${p.k}">${p.label}</button>`).join('')}
+      </div>
+      <div class="field">
+        <input id="coinQ" type="text" placeholder="고민을 한 줄로 적어 보세요 (안 써도 돼요)" maxlength="40" value="${pre.q}" style="width:100%">
+      </div>
+      <div class="coin-stage" id="coinStage">
+        <div class="yeopjeon"><span>通</span><em>앞</em></div>
+        <div class="yeopjeon"><span>通</span><em>앞</em></div>
+        <div class="yeopjeon"><span>通</span><em>앞</em></div>
+      </div>
+      <button class="go" id="coinToss">🪙 엽전 3개 던지기</button>
+      <div id="coinOut"></div>
+      <div class="footlink"><button id="coinBack">달력으로 돌아가기</button></div>
+    `;
+
+    coinBody.querySelectorAll('.coin-chip').forEach(btn=>{
+      btn.onclick = ()=>{
+        coinBody.querySelectorAll('.coin-chip').forEach(b=>b.classList.remove('on'));
+        btn.classList.add('on');
+        const item = PRESETS.find(x=>x.k===btn.dataset.k);
+        $('coinQ').value = item ? item.q : '';
+        if(btn.dataset.k === 'custom') $('coinQ').focus();
+      };
+    });
+
+    $('coinBack').onclick = ()=>{
+      screenCoin.classList.add('hidden');
+      screenApp.classList.remove('hidden');
+      window.scrollTo(0,0);
+    };
+
+    $('coinToss').onclick = ()=>{
+      const coins = coinBody.querySelectorAll('.yeopjeon');
+      const btn = $('coinToss');
+      btn.disabled = true;
+      btn.textContent = '엽전 굴리는 중…';
+      $('coinOut').innerHTML = '';
+      const res = [0,1,2].map(()=> Math.random() < 0.5 ? 1 : 0);
+      coins.forEach((el, idx)=>{
+        el.classList.remove('spin','back');
+        void el.offsetWidth;
+        el.classList.add('spin');
+        setTimeout(()=>{
+          if(res[idx]===0){ el.classList.add('back'); el.innerHTML='<span>陰</span><em>뒤</em>'; }
+          else { el.classList.remove('back'); el.innerHTML='<span>通</span><em>앞</em>'; }
+        }, 420 + idx*120);
+      });
+      setTimeout(()=>{
+        const heads = res.reduce((a,b)=>a+b, 0);
+        const qTxt = $('coinQ').value.trim();
+        const j = judgeCoin(heads, todayInf, qTxt);
+        const nextGood = findNextGoodDay();
+        const nextHtml = nextGood ? `
+          <div class="coin-next">
+            <div class="coin-next-txt">가장 가까운 좋은 날<br><b>${nextGood.m}월 ${nextGood.d}일 (${nextGood.w}) · ${nextGood.inf.grade} ${nextGood.inf.score}점</b></div>
+            <button class="coin-jump" id="coinJump">그날 달력 보기 ›</button>
+          </div>` : '';
+        $('coinOut').innerHTML = `
+          <div class="coin-res">
+            ${qTxt ? `<div class="ckid-lab">“${qTxt}”</div>` : ''}
+            <div class="coin-verdict">${j.title}</div>
+            <div class="coin-why">${j.why}</div>
+            ${nextHtml}
+          </div>`;
+        if(nextGood && $('coinJump')){
+          $('coinJump').onclick = ()=>{
+            curY = nextGood.y; curM = nextGood.m; selD = nextGood.d;
+            screenCoin.classList.add('hidden');
+            screenApp.classList.remove('hidden');
+            render();
+            window.scrollTo(0,0);
+          };
+        }
+        btn.disabled = false;
+        btn.textContent = '🪙 한 번 더 던지기';
+      }, 920);
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const b = $('btnCoin');
+    if(b) b.onclick = ()=>{
+      screenApp.classList.add('hidden');
+      screenCoin.classList.remove('hidden');
+      renderCoinScreen('buy');
+      window.scrollTo(0,0);
+    };
   });
 })();
 
