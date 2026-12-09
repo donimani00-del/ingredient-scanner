@@ -14,7 +14,7 @@
 <style>
   @font-face{
     font-family:'Jua';
-    src:url('fonts/Jua.woff2?v=20261209') format('woff2');
+    src:url('fonts/Jua.woff2?v=20261209b') format('woff2');
     font-weight:400; font-style:normal; font-display:swap;
   }
   /* 아보카동 — Pear Type Foundry(이희배), SIL OFL 1.1, 임베딩 허용 */
@@ -188,7 +188,7 @@
   .seal.v-care{color:var(--care); background:var(--t-care)}
   .seal.v-bet{color:var(--bet); background:var(--t-bet)}
   .ddate{font-size:15.5px}
-  .dline{font-size:15.5px; margin-top:3px; font-weight:600; letter-spacing:-.01em}
+  .dline{font-size:15.5px; margin-top:3px; font-weight:400; letter-spacing:-.01em}
   .dsub{font-family:var(--f-small); font-size:12px; color:var(--sub); margin-top:4px}
   .block{margin-top:15px}
   .bhead{font-family:var(--f-small); font-size:11px; letter-spacing:.12em; color:var(--sub); margin-bottom:6px}
@@ -507,12 +507,53 @@ const OE_ITEM = [
   ['은반지 하나 끼기','금속 시계 차기','흰 손수건 챙기기','유리컵으로 물 마시기','반짝이는 볼펜 쓰기','흰 셔츠 다려 입기','금속 목걸이 하기'],
   ['물 한 병 챙기기','남색 파우치 들기','검정 우산 챙기기','물결 무늬 카드 한 장','반신욕으로 마무리','남색 니트 입기','물소리 들으며 쉬기']
 ];
-const OE_COUPANG = [
-  {label:'초록 소품·화분 보기', url:'https://link.coupang.com/a/jll4YaDO56'},
-  {label:'감성 향초·캔들 보기', url:'https://link.coupang.com/a/jll6pUrjEG'},
-  {label:'도자기 머그컵 보기', url:'https://link.coupang.com/a/jll7CjwBie'},
-  {label:'홈카페 유리컵 보기', url:'https://link.coupang.com/a/jll8XNCjTg'},
-  {label:'아로마 입욕제 보기', url:'https://link.coupang.com/a/jlmannoRkO'}
+/* 소품별 쿠팡 링크 — OE_ITEM[oe][idx] 와 1:1 대응 */
+const OE_ITEM_COUPANG = [
+  [
+    {label:'미니 화분 보기', url:'https://link.coupang.com/a/jlnlgy88Tk'},
+    {label:'우드 소품 보기', url:'https://link.coupang.com/a/jlnl973CTs'},
+    {label:'그린티·말차 보기', url:'https://link.coupang.com/a/jlnmGR6bJI'},
+    {label:'우드 향 소품 보기', url:'https://link.coupang.com/a/jlnm4yWLyC'},
+    {label:'감성 노트·문구 보기', url:'https://link.coupang.com/a/jlnnvXg6vc'},
+    {label:'초록 스카프 보기', url:'https://link.coupang.com/a/jlnnTx5XNc'},
+    {label:'원예·물뿌리개 보기', url:'https://link.coupang.com/a/jlnohu5ojc'}
+  ],
+  [
+    {label:'감성 향초·캔들 보기', url:'https://link.coupang.com/a/jll6pUrjEG'},
+    {label:'따뜻한 차·티백 보기', url:'https://link.coupang.com/a/jlnoX14UGy'},
+    {label:'레드 립 보기', url:'https://link.coupang.com/a/jlnpjB7H76'},
+    {label:'스탠드 조명 보기', url:'https://link.coupang.com/a/jlnpHbuh3c'},
+    {label:'무드등·조명 보기', url:'https://link.coupang.com/a/jlnp6lJHKS'},
+    {label:'캔들 워머 보기', url:'https://link.coupang.com/a/jlnqucun24'},
+    {label:'레드 네일 보기', url:'https://link.coupang.com/a/jlnqRpPHc4'}
+  ],
+  [
+    {label:'도자기 머그컵 보기', url:'https://link.coupang.com/a/jll7CjwBie'},
+    {label:'브라운·베이지 니트 보기', url:'https://link.coupang.com/a/jlnrxR4BOu'},
+    {label:'포근한 방석 보기', url:'https://link.coupang.com/a/jlnrZsYr9g'},
+    {label:'구운 과자·쿠키 보기', url:'https://link.coupang.com/a/jlnsnGP5mC'},
+    {label:'도자기 그릇 보기', url:'https://link.coupang.com/a/jlnsJSZHFY'},
+    {label:'베이지 코트 보기', url:'https://link.coupang.com/a/jlns62QFBQ'},
+    {label:'브라운 가방 보기', url:'https://link.coupang.com/a/jlntuc05KK'}
+  ],
+  [
+    {label:'실버 반지 보기', url:'https://link.coupang.com/a/jlnud5g5FA'},
+    {label:'메탈 시계 보기', url:'https://link.coupang.com/a/jlnuEzQa5Y'},
+    {label:'흰 손수건 보기', url:'https://link.coupang.com/a/jlnu0y37rU'},
+    {label:'홈카페 유리컵 보기', url:'https://link.coupang.com/a/jll8XNCjTg'},
+    {label:'메탈 볼펜 보기', url:'https://link.coupang.com/a/jlnvphZtee'},
+    {label:'화이트 셔츠 보기', url:'https://link.coupang.com/a/jlnvOhRA84'},
+    {label:'실버 목걸이 보기', url:'https://link.coupang.com/a/jlnwjMrXci'}
+  ],
+  [
+    {label:'보틀·텀블러 보기', url:'https://link.coupang.com/a/jlnwYyBFm0'},
+    {label:'네이비 파우치 보기', url:'https://link.coupang.com/a/jlnxmbzrFY'},
+    {label:'블랙 우산 보기', url:'https://link.coupang.com/a/jlnxKBzf2W'},
+    {label:'감성 카드·엽서 보기', url:'https://link.coupang.com/a/jlnx8NeFEW'},
+    {label:'아로마 입욕제 보기', url:'https://link.coupang.com/a/jlmannoRkO'},
+    {label:'네이비 니트 보기', url:'https://link.coupang.com/a/jlnyyqEcj6'},
+    {label:'디퓨저·릴렉스 보기', url:'https://link.coupang.com/a/jlnyWsCXNk'}
+  ]
 ];
 const OE_LOOK_COUPANG = [
   {label:'초록 코디·가디건 보기', url:'https://link.coupang.com/a/jlmsSBFZRs'},
@@ -569,8 +610,9 @@ function dayInfo(y, m, d, ME){
   const supportOe = (GAN_OE[ME.dayGan] - 1 + 5) % 5;
   const ys = yongsinOf(ME);
   const yongOe = ys.oe;
-  const yongItem = OE_ITEM[yongOe][idx % 7];
-  const needItem = OE_ITEM[needOe][(idx + 3) % 7];
+  const yongIdx = idx % 7, needIdx = (idx + 3) % 7;
+  const yongItem = OE_ITEM[yongOe][yongIdx];
+  const needItem = OE_ITEM[needOe][needIdx];
   let oe, oeWhy;
   if(score >= 66){ oe = (JI_OE[j] + 1) % 5; oeWhy = '기운이 도는 날이라 그날이 길러주는 색을 입어요.'; }
   else if(score >= 46){ oe = GAN_OE[g]; oeWhy = '그날 하늘의 기운을 그대로 담은 색이에요.'; }
@@ -588,7 +630,7 @@ function dayInfo(y, m, d, ME){
     return `${p(start)}:30~${p(end)}:30 ${JI[h]}시`;
   };
 
-  return {name, ss, st, score, grade, reasons, oe, oeWhy, needOe, yongOe, yongItem, needItem, ys, hours: hours.slice(0,2).map(fmt)};
+  return {name, ss, st, score, grade, reasons, oe, oeWhy, needOe, yongOe, yongIdx, needIdx, yongItem, needItem, ys, hours: hours.slice(0,2).map(fmt)};
 }
 
 /* ================= 화면 ================= */
@@ -698,12 +740,12 @@ function renderDetail(){
       <div class="box">
         <div class="k">용신 보강 · ${OE_NAME[info.yongOe]} 기운 (억부)</div>
         <div class="v">${info.yongItem}</div>
-        <a class="cp-btn" href="${OE_COUPANG[info.yongOe].url}" target="_blank" rel="noopener noreferrer">${OE_COUPANG[info.yongOe].label} ↗</a>
+        <a class="cp-btn" href="${OE_ITEM_COUPANG[info.yongOe][info.yongIdx].url}" target="_blank" rel="noopener noreferrer">${OE_ITEM_COUPANG[info.yongOe][info.yongIdx].label} ↗</a>
       </div>
       <div class="box">
         <div class="k">부족 보강 · ${OE_NAME[info.needOe]} 기운</div>
         <div class="v">${info.needItem}</div>
-        <a class="cp-btn" href="${OE_COUPANG[info.needOe].url}" target="_blank" rel="noopener noreferrer">${OE_COUPANG[info.needOe].label} ↗</a>
+        <a class="cp-btn" href="${OE_ITEM_COUPANG[info.needOe][info.needIdx].url}" target="_blank" rel="noopener noreferrer">${OE_ITEM_COUPANG[info.needOe][info.needIdx].label} ↗</a>
       </div>
     </div>
     <div class="cp-notice">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
